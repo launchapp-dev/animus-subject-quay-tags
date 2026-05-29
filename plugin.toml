@@ -1,0 +1,54 @@
+schema = "animus.plugin.v1"
+name = "animus-subject-quay-tags"
+version = "0.1.0"
+plugin_kind = "subject_backend"
+description = "Quay repository tags subject backend plugin for Animus"
+protocol = "stdio"
+
+[binary]
+default = "animus-subject-quay-tags"
+
+[capabilities]
+streaming = false
+progress = false
+cancellation = false
+methods = [
+  "subject/list",
+  "subject/get",
+  "subject/schema",
+  "quay.tag/list",
+  "quay.tag/get",
+  "quay.tag/schema",
+  "health/check",
+]
+subject_kinds = ["quay.tag"]
+
+[[env]]
+key = "QUAY_REPOSITORY"
+description = "Quay repository, shaped as namespace/repository or quay.io/namespace/repository."
+required = true
+
+[[env]]
+key = "QUAY_API_URL"
+description = "Optional Quay API base URL. Defaults to https://quay.io/api/v1."
+required = false
+
+[[env]]
+key = "QUAY_TAG"
+description = "Optional local tag filter."
+required = false
+
+[[env]]
+key = "QUAY_QUERY"
+description = "Optional local text query applied to list calls."
+required = false
+
+[[env]]
+key = "QUAY_LIMIT"
+description = "Optional list page size from 1 to 1000. Defaults to 100."
+required = false
+
+[[env]]
+key = "QUAY_ONLY_ACTIVE_TAGS"
+description = "Optional boolean to request only active tags. Defaults to true."
+required = false
