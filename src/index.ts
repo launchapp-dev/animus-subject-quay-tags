@@ -244,9 +244,9 @@ class QuayTagsClient {
     return JSON.parse(text) as T;
   }
 
-  async list(): Promise<ListResult> {
-    const response = await this.requestJson<QuayTagsResponse>(tagsPath(this.config.parsedRepository, { limit: this.config.limit, onlyActiveTags: this.config.onlyActiveTags }));
-    return { tags: tagsFromResponse(this.config.parsedRepository, response), next_cursor: response.has_additional ? String((response.page ?? 1) + 1) : null };
+  async list(page?: number): Promise<ListResult> {
+    const response = await this.requestJson<QuayTagsResponse>(tagsPath(this.config.parsedRepository, { limit: this.config.limit, page, onlyActiveTags: this.config.onlyActiveTags }));
+    return { tags: tagsFromResponse(this.config.parsedRepository, response), next_cursor: response.has_additional ? String((response.page ?? page ?? 1) + 1) : null };
   }
 
   async get(ref: QuayRepositoryRef, tagName: string): Promise<QuayTag> {
@@ -269,7 +269,8 @@ function buildBackend(): SubjectBackend {
   return {
     async list(params) {
       const { client, config } = runtime();
-      const result = await client.list();
+      const page = params.cursor && /^\d+$/.test(params.cursor) ? Number(params.cursor) : undefined;
+      const result = await client.list(page);
       return {
         subjects: result.tags.filter((tag) => matchesFilters(config, tag, params)).map((tag) => subjectFromTag(config, tag)),
         next_cursor: result.next_cursor,
